@@ -1,0 +1,28 @@
+# secrets - NEVER commit
+.env
+*.env
+!.env.example
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# docker volume exports / local data / uploads
+volumes/
+data/
+qdrant_storage/
+ollama_models/
+uploads/
+backups/
+# build artefacts
+docs/.build-doc*.html
+docs/diagrams/.*.html
+# demo raw recordings and frames (final demo.mp4 / demo.gif / *.png are kept)
+demo/raw/
+demo/frames/
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

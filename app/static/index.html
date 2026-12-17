@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Knowledge-Base Chatbot</title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('ragtheme');
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (dark ? 'dark' : 'light'));
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+<style>
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --ink: #1c1c1c;
+  --char: #3f3f3f;
+  --muted: #5c5c5c;
+  --line: #cfcfcf;
+  --dash: #b5b5b5;
+  --soft: #ececec;
+  --bg: #e6e6e6;
+  --panel: #f3f3f3;
+  --sources: #dedede;
+  --card: #f7f7f7;
+  --raised: #ffffff;
+  --fill: #2a2a2a;
+  --fill-hover: #111111;
+  --onfill: #f5f5f5;
+  --track: #c8c8c8;
+  --focus: #1c1c1c;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f3f3f3;
+  --char: #d0d0d0;
+  --muted: #b0b0b0;
+  --line: #3d3d3d;
+  --dash: #5a5a5a;
+  --soft: #242424;
+  --bg: #101010;
+  --panel: #1a1a1a;
+  --sources: #161616;
+  --card: #1e1e1e;
+  --raised: #2a2a2a;
+  --fill: #f0f0f0;
+  --fill-hover: #ffffff;
+  --onfill: #161616;
+  --track: #3a3a3a;
+  --focus: #f3f3f3;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body, header, .panel, #chat, #sources, .toolbar, .composer, .doc, .q, .a, .card,
+.drop, .btn, .theme, .seg button, .suggestions button, .badge, .remove,
+input, select, textarea, #status {
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+body {
+  margin: 0;
+  font: 15px/1.5 "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.skip {
+  position: absolute; left: 12px; top: -40px; background: var(--fill); color: var(--onfill);
+  padding: 8px 12px; z-index: 5;
+}
+.skip:focus { top: 12px; }
+
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 64px; padding: 12px 20px; background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.head-actions { display: flex; align-items: center; gap: 10px; }
+.theme {
+  min-height: 36px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+}
+.theme:hover { border-color: var(--ink); }
+.brand h1 { font-size: 18px; line-height: 1.2; margin: 0; font-weight: 650; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+#status {
+  margin: 0; font-size: 13px; color: var(--char); background: var(--soft);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; white-space: nowrap;
+}
+#status::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 8px; }
+#status.ok::before { background: var(--ink); }
+#status.bad::before { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+
+.app {
+  display: grid; grid-template-columns: 320px minmax(0, 1fr) 340px;
+  height: calc(100vh - 65px); height: calc(100dvh - 65px);
+}
+.panel { min-height: 0; overflow: auto; background: var(--panel); }
+.panel h2 { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 12px; color: var(--char); }
+#docs { border-right: 1px solid var(--line); padding: 18px 16px 24px; }
+#sources { border-left: 1px solid var(--line); padding: 18px 16px 24px; background: var(--sources); }
+
+.drop {
+  display: block; border: 1px dashed var(--dash); border-radius: 8px; padding: 14px;
+  background: var(--soft); cursor: pointer; margin-bottom: 10px;
+}
+.drop:hover, .drop.over { border-color: var(--ink); background: var(--raised); }
+.drop strong { display: block; font-size: 14px; }
+.drop span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.drop input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); border: 0;
+}
+.row { display: flex; gap: 8px; align-items: end; margin-bottom: 8px; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--char); }
+.row .field, .composer .field { flex: 1; }
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--raised);
+}
+textarea { resize: vertical; min-height: 48px; max-height: 140px; }
+.btn {
+  border: 1px solid var(--fill); background: var(--fill); color: var(--onfill); border-radius: 8px;
+  min-height: 40px; padding: 8px 14px; cursor: pointer;
+}
+.btn:hover { background: var(--fill-hover); border-color: var(--fill-hover); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: var(--raised); color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { background: var(--soft); }
+.note, .meta { color: var(--muted); font-size: 13px; margin: 6px 0; }
+.totals { font-size: 13px; margin: 12px 0 8px; }
+
+.doc {
+  display: flex; justify-content: space-between; gap: 8px; align-items: center;
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 10px 10px 12px; margin: 8px 0;
+  background: var(--raised);
+}
+.doc b { display: block; font-size: 14px; word-break: break-word; }
+.doc span { color: var(--muted); font-size: 12px; }
+.remove {
+  flex: none; width: 36px; height: 36px; border: 1px solid var(--line); background: var(--soft);
+  border-radius: 8px; cursor: pointer; color: var(--char);
+}
+.remove:hover { border-color: var(--ink); color: var(--ink); }
+
+details.advanced { margin-top: 14px; font-size: 13px; }
+details.advanced summary { cursor: pointer; color: var(--char); }
+details.advanced .field { margin-top: 8px; }
+
+#chat { display: flex; flex-direction: column; background: var(--bg); }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end;
+  padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--line);
+}
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--raised); min-height: 36px; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fill); color: var(--onfill); }
+.toolbar .field { width: auto; }
+.toolbar .field select { width: 72px; min-height: 36px; }
+.toolbar .field input { width: 88px; min-height: 36px; }
+.vh {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+#log { flex: 1; overflow: auto; padding: 20px 20px 8px; }
+.welcome { max-width: 640px; margin: 8vh auto 0; text-align: left; }
+.welcome h2 { font-size: 22px; letter-spacing: 0; text-transform: none; margin: 0 0 8px; }
+.welcome p { margin: 0 0 14px; color: var(--char); }
+.suggestions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.suggestions button {
+  text-align: left; background: var(--raised); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; cursor: pointer; max-width: 100%;
+}
+.suggestions button:hover { border-color: var(--ink); }
+
+.msg { max-width: 720px; margin: 0 auto 16px; }
+.who { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.q { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.a {
+  background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+  white-space: pre-wrap;
+}
+.a.refused { color: var(--char); }
+.badge {
+  display: inline-block; min-width: 1.6em; margin: 0 1px; padding: 0 5px;
+  border: 1px solid var(--ink); border-radius: 6px; background: var(--raised); color: var(--ink);
+  font-size: 12px; font-weight: 700; line-height: 1.6; cursor: pointer; vertical-align: baseline;
+}
+.badge[aria-pressed="true"], .badge:hover { background: var(--fill); color: var(--onfill); }
+.pending { display: flex; gap: 12px; align-items: flex-start; }
+.pending p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.spin {
+  width: 16px; height: 16px; margin-top: 3px; border: 2px solid var(--line); border-top-color: var(--ink);
+  border-radius: 50%; animation: spin 0.8s linear infinite; flex: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+.composer { padding: 12px 16px 16px; background: var(--card); border-top: 1px solid var(--line); }
+.composer form { display: flex; gap: 8px; align-items: end; max-width: 760px; margin: 0 auto; }
+.composer .field { flex: 1; }
+.composer .hint { max-width: 760px; margin: 8px auto 0; }
+
+.card {
+  background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+}
+.card.hl { border: 2px solid var(--ink); }
+.card pre {
+  white-space: pre-wrap; font: 13px/1.45 ui-monospace, Consolas, Menlo, monospace;
+  margin: 8px 0 0; color: var(--char);
+}
+.bar { height: 6px; background: var(--track); border-radius: 99px; margin-top: 6px; }
+.bar i { display: block; height: 6px; background: var(--ink); border-radius: 99px; }
+.empty { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 1080px) {
+  .app { grid-template-columns: 1fr; height: auto; }
+  #chat { min-height: 70vh; }
+  #docs, #sources { border: 0; border-top: 1px solid var(--line); }
+  #status { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#qin">Skip to question</a>
+<header>
+  <div class="brand">
+    <h1>RAG Knowledge-Base Chatbot</h1>
+    <p>Answers cite your documents. The model runs on this computer.</p>
+  </div>
+  <div class="head-actions">
+    <p id="status" role="status">Checking the stack…</p>
+    <button type="button" id="theme" class="theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+<div class="app">
+  <section class="panel" id="docs" aria-labelledby="docs-heading">
+    <h2 id="docs-heading">Documents</h2>
+    <label class="drop" id="drop">
+      <input id="file" type="file" accept=".md,.txt,.pdf,text/plain,text/markdown,application/pdf">
+      <strong>Add a document</strong>
+      <span id="filename">Markdown, text, or PDF. Maximum 5 MB.</span>
+    </label>
+    <div class="row">
+      <label class="field" for="cat">Category
+        <input id="cat" type="text" placeholder="hr" autocomplete="off">
+      </label>
+      <button class="btn" id="up" type="button">Upload</button>
+    </div>
+    <p id="upmsg" class="note" role="status"></p>
+    <p id="totals" class="totals">Loading documents…</p>
+    <div id="doclist"></div>
+    <details class="advanced">
+      <summary>API key</summary>
+      <label class="field" for="key">X-API-Key, only when the server requires one
+        <input id="key" type="text" autocomplete="off" spellcheck="false">
+      </label>
+    </details>
+  </section>
+
+  <section id="chat" aria-labelledby="chat-heading">
+    <h2 id="chat-heading" class="vh">Conversation</h2>
+    <div class="toolbar">
+      <div class="field">Retrieval
+        <div class="seg" role="group" aria-label="Retrieval mode">
+          <button type="button" data-m="semantic" aria-pressed="false">Semantic</button>
+          <button type="button" data-m="hybrid" aria-pressed="true">Hybrid</button>
+        </div>
+      </div>
+      <label class="field" for="topk">Passages
+        <select id="topk">
+          <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option>
+        </select>
+      </label>
+      <label class="field" for="mins">Minimum similarity
+        <input id="mins" type="number" min="0" max="1" step="0.05" value="0.55">
+      </label>
+    </div>
+    <div id="log">
+      <div class="welcome" id="welcome">
+        <h2>Ask about the indexed documents</h2>
+        <p>Each answer includes citation numbers. Select a number to read the exact passage and its similarity score. On this PC a local answer often takes three to four minutes.</p>
+        <div class="suggestions">
+          <button type="button" data-q="How many PTO days do regular employees earn per year?">How many PTO days do regular employees earn per year?</button>
+          <button type="button" data-q="When should the on-call engineer be paged for a severe incident?">When should the on-call engineer be paged?</button>
+          <button type="button" data-q="How many times are failed webhooks retried?">How many times are failed webhooks retried?</button>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <form id="ask">
+        <label class="field" for="qin">Question
+          <textarea id="qin" rows="2" placeholder="Ask about leave, incidents, onboarding, or the API"></textarea>
+        </label>
+        <button class="btn" id="send" type="submit">Ask</button>
+      </form>
+      <p class="hint note">Enter sends. Shift+Enter adds a line. Questions outside the documents are refused.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="sources" aria-labelledby="sources-heading">
+    <h2 id="sources-heading">Sources</h2>
+    <div id="cites" class="empty">Citations for the latest answer show up here, with the passage and similarity score.</div>
+  </section>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+let mode = 'hybrid';
+const H = () => {
+  const k = $('#key').value.trim();
+  localStorage.setItem('ragkey', k);
+  return k ? { 'X-API-Key': k } : {};
+};
+$('#key').value = localStorage.getItem('ragkey') || '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+});
+async function health() {
+  const el = $('#status');
+  try {
+    const j = await (await fetch('/api/health')).json();
+    const ready = j.status === 'ok';
+    el.className = ready ? 'ok' : 'bad';
+    el.textContent = (ready ? 'Ready' : 'Not ready') + ' · Qdrant ' + (j.qdrant || '?') + ' · Ollama ' + (j.ollama || '?');
+  } catch (e) {
+    el.className = 'bad';
+    el.textContent = 'Offline. The app is not responding.';
+  }
+}
+async function docs() {
+  const r = await fetch('/api/documents', { headers: H() });
+  if (!r.ok) {
+    $('#totals').textContent = 'Could not load documents (' + r.status + ').';
+    $('#doclist').innerHTML = '';
+    return;
+  }
+  const j = await r.json();
+  $('#totals').textContent = j.total_documents + ' documents · ' + j.total_chunks + ' chunks';
+  if (!j.documents.length) {
+    $('#doclist').innerHTML = '<p class="empty">No documents yet. Add a Markdown, text, or PDF file.</p>';
+    return;
+  }
+  $('#doclist').innerHTML = j.documents.map(d => {
+    const bits = [d.chunks + ' chunks', d.category || 'uncategorized'];
+    if (d.pages) bits.push(d.pages + (d.pages === 1 ? ' page' : ' pages'));
+    return '<article class="doc"><div><b>' + esc(d.source) + '</b><span>' + esc(bits.join(' · ')) + '</span></div>'
+      + '<button class="remove" type="button" title="Remove ' + esc(d.source) + '" aria-label="Remove ' + esc(d.source) + '" data-id="' + d.doc_id + '">×</button></article>';
+  }).join('');
+  document.querySelectorAll('.doc .remove').forEach(b => b.onclick = async () => {
+    if (!confirm('Remove this document and its passages from the knowledge base?')) return;
+    b.disabled = true;
+    await fetch('/api/documents/' + b.dataset.id, { method: 'DELETE', headers: H() });
+    docs();
+  });
+}
+const fileInput = $('#file');
+const drop = $('#drop');
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files[0];
+  $('#filename').textContent = f ? f.name : 'Markdown, text, or PDF. Maximum 5 MB.';
+});
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => {
+  if (e.dataTransfer.files && e.dataTransfer.files.length) {
+    fileInput.files = e.dataTransfer.files;
+    fileInput.dispatchEvent(new Event('change'));
+  }
+});
+$('#up').onclick = async () => {
+  const f = fileInput.files[0];
+  if (!f) { $('#upmsg').textContent = 'Choose a file first.'; return; }
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('category', $('#cat').value.trim() || 'general');
+  $('#up').disabled = true;
+  $('#upmsg').textContent = 'Uploading and embedding. This can take a minute.';
+  try {
+    const r = await fetch('/api/upload', { method: 'POST', body: fd, headers: H() });
+    const j = await r.json();
+    $('#upmsg').textContent = r.ok
+      ? (j.status + ': ' + j.source + ' (' + j.chunks + ' chunks, ' + Math.round(j.ms) + ' ms)' + (j.reason ? ' — ' + j.reason : ''))
+      : ('Not accepted: ' + (j.detail || r.status));
+    if (r.ok) { fileInput.value = ''; $('#filename').textContent = 'Markdown, text, or PDF. Maximum 5 MB.'; }
+  } catch (err) {
+    $('#upmsg').textContent = 'Upload failed. The server did not respond.';
+  }
+  $('#up').disabled = false;
+  docs();
+};
+function showCites(list, hl) {
+  const box = $('#cites');
+  if (!list || !list.length) {
+    box.className = 'empty';
+    box.innerHTML = 'No sources. The question was refused or nothing was retrieved.';
+    return;
+  }
+  box.className = '';
+  box.innerHTML = list.map(c => {
+    const hybrid = c.hybrid_score !== undefined ? ' · hybrid ' + c.hybrid_score.toFixed(3) : '';
+    return '<article class="card' + (c.index === hl ? ' hl' : '') + '" id="c' + c.index + '">'
+      + '<b>[' + c.index + '] ' + esc(c.filename) + '</b>'
+      + '<div class="meta">' + esc(c.section || 'No section') + ' · passage ' + c.chunk_index + '</div>'
+      + '<div class="meta">Similarity ' + c.score.toFixed(3) + hybrid + '</div>'
+      + '<div class="bar" aria-hidden="true"><i style="width:' + Math.round(Math.max(0, Math.min(1, c.score)) * 100) + '%"></i></div>'
+      + '<pre>' + esc(c.snippet) + '</pre></article>';
+  }).join('');
+  if (hl) {
+    const el = $('#c' + hl);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+function clock(ms) {
+  const s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+$('#qin').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ask').requestSubmit(); }
+});
+document.querySelectorAll('.suggestions button').forEach(b => b.onclick = () => {
+  $('#qin').value = b.dataset.q;
+  $('#ask').requestSubmit();
+});
+$('#ask').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#qin').value.trim();
+  if (!q || $('#send').disabled) return;
+  $('#qin').value = '';
+  $('#send').disabled = true;
+  const welcome = $('#welcome');
+  if (welcome) welcome.remove();
+  const box = document.createElement('div');
+  box.className = 'msg';
+  box.innerHTML = '<div class="who">You</div><div class="q"></div><div class="who">Answer</div><div class="a pending" role="status"><span class="spin" aria-hidden="true"></span><div><strong>Writing a cited answer</strong><p>The local model is reading the matching passages. This often takes three to four minutes.</p><p class="elapsed">Elapsed 0:00</p></div></div>';
+  box.querySelector('.q').textContent = q;
+  $('#log').appendChild(box);
+  box.scrollIntoView({ block: 'nearest' });
+  const started = Date.now();
+  const tick = setInterval(() => {
+    const el = box.querySelector('.elapsed');
+    if (el) el.textContent = 'Elapsed ' + clock(Date.now() - started);
+  }, 1000);
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...H() },
+      body: JSON.stringify({ question: q, mode, top_k: +$('#topk').value, min_score: +$('#mins').value })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+    const a = box.querySelector('.a');
+    a.className = 'a' + (j.refused ? ' refused' : '');
+    a.removeAttribute('role');
+    a.innerHTML = esc(j.answer).replace(/\[(\d+)\]/g, (m, n) => '<button type="button" class="badge" data-n="' + n + '" aria-pressed="false" aria-label="Show source ' + n + '">' + n + '</button>');
+    a.querySelectorAll('.badge').forEach(b => b.onclick = () => {
+      showCites(j.sources, +b.dataset.n);
+      document.querySelectorAll('.badge').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+    });
+    const t = j.timings || {};
+    const summary = (j.grounded ? 'Grounded · ' + j.citations.length + ' citation' + (j.citations.length === 1 ? '' : 's') : 'Refused · ' + (j.refusal_reason || 'no matching passage'))
+      + ' · ' + j.mode + ' · highest similarity ' + j.max_score
+      + ' · embed ' + t.embed_ms + ' ms · search ' + t.search_ms + ' ms · model ' + Math.round(t.llm_ms) + ' ms';
+    box.insertAdjacentHTML('beforeend', '<p class="meta">' + esc(summary) + '</p>');
+    showCites(j.sources);
+  } catch (err) {
+    const a = box.querySelector('.a');
+    a.className = 'a';
+    a.textContent = 'The answer did not finish. ' + err.message;
+  }
+  clearInterval(tick);
+  $('#send').disabled = false;
+  $('#qin').focus();
+};
+const themeBtn = $('#theme');
+function paintTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const dark = theme === 'dark';
+  themeBtn.textContent = dark ? 'Light' : 'Dark';
+  themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+}
+paintTheme(document.documentElement.getAttribute('data-theme') || 'light');
+themeBtn.onclick = () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('ragtheme', next);
+  paintTheme(next);
+};
+health();
+docs();
+setInterval(health, 30000);
+</script></body>
+</html>
