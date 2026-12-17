@@ -41,7 +41,7 @@ Separate diagrams: [chat workflow](docs/diagrams/n8n-rag-chat-workflow.png) · [
 
 ## Windows 11 Quick Start
 
-
+From Command Prompt in this folder, `startRagChatbot.cmd` runs setup when `.env` is missing, then starts the stack. `stopRagChatbot.cmd` stops it. The index and the models stay.
 
 ```powershell
 # 0) Docker Desktop running ("Engine running"), project unzipped or cloned to e.g. C:\Projects\n8n-rag-chatbot

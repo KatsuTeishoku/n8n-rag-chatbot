@@ -5,6 +5,7 @@ All notable changes to the RAG Knowledge-Base Chatbot. Format: [Keep a Changelog
 ## [2.0.0] - 2026-12-14 - Windows 11 + self-hosted n8n update
 
 ### Added
+- Command Prompt wrappers `startRagChatbot.cmd` and `stopRagChatbot.cmd`. The start file runs `setup.ps1` when `.env` is missing and leaves an existing `.env` alone. Stopping keeps the index and the models.
 - **Windows 11 support** (Docker Desktop, WSL2 backend): PowerShell scripts in `scripts/windows/` that run in Windows PowerShell 5.1 and PowerShell 7+:
   `setup.ps1` (Docker/WSL2/RAM checks, `.env` with random secrets, UTF-8 without BOM), `start.ps1`, `ingest-samples.ps1`, `verify.ps1` (39 checks), `connect-n8n.ps1`, `import-n8n-workflows.ps1`, `test-n8n-webhooks.ps1`, `stop.ps1`, plus `PSScriptAnalyzerSettings.psd1`.
 - `docker-compose.gpu.yml`: optional NVIDIA GPU override for rag-ollama (untested, no GPU on the build box).
