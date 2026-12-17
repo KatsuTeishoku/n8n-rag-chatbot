@@ -1,0 +1,164 @@
+RAG Knowledge-Base Chatbot v2.0.0 - PowerShell scripts run against the LIVE stack
+Date: 2026-12-14 23:16:42 PHT (UTC+8)
+Host: Linux box (Debian 13, Docker Engine 26.1.5+dfsg1, Compose 2.26.1-4), PowerShell 7.7.1 (pwsh, Core edition).
+NOTE: RAG_DOCKER_SUDO=1 because docker needs sudo on this box (not needed with Docker Desktop). NOT run on a physical Windows 11 PC and NOT run in Windows PowerShell 5.1 (5.1 compatibility checked statically with PSScriptAnalyzer PSUseCompatibleSyntax).
+
+### 1. pwsh -File scripts/windows/setup.ps1 -OutFile /tmp/rag-setup-evidence.env   (safe mode: real .env untouched)
+
+== Host
+PowerShell 7.7.1 (Core) on Unix 6.12.115.0
+Not Windows: Windows-only checks (WSL2, build number) are skipped.
+Physical RAM: 15.6 GB (minimum 8 GB, recommended 16 GB)
+
+== WSL2
+SKIP (not Windows)
+
+== Docker
+Docker engine 26.1.5+dfsg1, Compose 2.26.1-4, OSType linux, CPUs 8, memory available to Docker 15.6 GB
+
+== .env
+Created /tmp/rag-setup-evidence.env with a random 64-hex-char QDRANT_API_KEY (owner-only permissions).
+
+Setup finished with 0 warning(s). Next: .\scripts\windows\start.ps1
+exit=0
+generated file: 25 lines, QDRANT_API_KEY length=64 hex chars, mode=600, UTF-8 BOM=no (value not printed)
+
+### 2. pwsh -File scripts/windows/start.ps1 -NoBuild
+
+== docker compose -f docker-compose.yml up -d
+ Container rag-ollama  Running
+ Container rag-qdrant  Running
+ Container rag-app  Running
+ Container rag-ollama-init  Created
+ Container rag-ollama  Waiting
+ Container rag-qdrant  Waiting
+ Container rag-ollama  Waiting
+ Container rag-ollama  Healthy
+ Container rag-ollama-init  Starting
+ Container rag-qdrant  Healthy
+ Container rag-ollama  Healthy
+ Container rag-ollama-init  Started
+
+== Waiting for healthy containers
+  23:16:45  rag-qdrant=running/healthy  rag-ollama=running/healthy  rag-app=running/healthy
+
+== Models (rag-ollama-init pulls nomic-embed-text + qwen2.5:3b on first start)
+  status=ok app=1.0.0 qdrant=1.20.3 ollama=0.40.22 models=qwen2.5:3b, nomic-embed-text:latest
+
+RAG stack is up: http://localhost:8095   Next: .\scripts\windows\ingest-samples.ps1 then .\scripts\windows\verify.ps1
+exit=0
+
+### 3. pwsh -File scripts/windows/ingest-samples.ps1
+skipped   company-hr-leave-policy.md         HTTP 200 chunks=6 ms=36.3
+skipped   it-security-incident-runbook.md    HTTP 200 chunks=5 ms=2.9
+skipped   engineering-onboarding-guide.md    HTTP 200 chunks=6 ms=2.9
+skipped   product-api-pricing-faq.md         HTTP 200 chunks=5 ms=3.1
+skipped   n8n-automation-standards.md        HTTP 200 chunks=5 ms=3.1
+skipped   quarterly-ops-brief.pdf            HTTP 200 chunks=5 ms=3
+
+Summary: 0 ingested, 0 updated, 6 skipped (unchanged), 0 errors
+exit=0
+
+### 4. pwsh -File scripts/windows/verify.ps1
+== RAG Knowledge-Base Chatbot - PowerShell verification 2026-12-14 23:16:46 (PowerShell 7.7.1 Core) ==
+
+== 1. Containers & isolation
+  [PASS] rag-qdrant running & healthy
+  [PASS] rag-ollama running & healthy
+  [PASS] rag-app running & healthy
+  [PASS] rag_internal_net is internal (no internet)
+  [PASS] rag-app read-only rootfs + non-root user 10001
+  [PASS] rag-app published on 127.0.0.1 only
+
+== 2. Health & UI
+  [PASS] /api/health status=ok, both models ready
+   versions: app=1.0.0 qdrant=1.20.3 ollama=0.40.22 models=qwen2.5:3b,nomic-embed-text:latest
+  [PASS] Web UI / returns 200 with app title
+  [PASS] Web UI <script> block is closed (UI JavaScript can run)
+  [PASS] security headers (nosniff, X-Frame-Options DENY)
+  [PASS] /api/documents 200
+  [PASS] /api/stats 200
+
+== 3. Qdrant collection
+  [PASS] collection green, 768-dim, Cosine
+  [PASS] Qdrant rejects requests without API key (401)
+
+== 4. Ingestion and SHA-256 dedup
+  [PASS] 6 sample docs indexed (6 docs, 32 chunks)
+  [PASS] Qdrant vector count (32) == document chunks (32)
+  [PASS] PDF ingested (quarterly-ops-brief.pdf, chunks > 0)
+  [PASS] re-uploading all 6 sample files -> 6x skipped (unchanged)
+  [PASS] zero duplicate vectors after re-upload
+  [PASS] /api/ingest-text new doc -> ingested
+  [PASS] same text again -> skipped (SHA-256 unchanged)
+  [PASS] changed content, same filename -> updated
+  [PASS] DELETE /api/documents/{id} removes temp doc
+  [PASS] vector count back to baseline
+
+== 5. Upload security
+  [PASS] path traversal filename ../../etc/passwd.md rejected (400)
+  [PASS] .exe extension rejected (415)
+  [PASS] fake PDF (bad magic bytes) rejected (400)
+  [PASS] 6 MB payload rejected (413, limit 5 MB)
+  [PASS] no rejected file leaked into the index
+
+== 6. Retrieval
+  [PASS] hybrid: top-1 = company-hr-leave-policy.md, 4 results
+
+== 7. Grounded chat with citations (live LLM)
+   answer: [1] Regular full-time employees earn 18 days of paid time off (PTO) per calendar year.  (177.26 s)
+  [PASS] grounded=true, refused=false
+  [PASS] answer contains the fact (18 days) and a [n] citation
+  [PASS] every citation maps to a retrieved chunk, 0 invalid
+  [PASS] citation -> company-hr-leave-policy.md
+
+== 8. Out-of-scope refusal guardrail
+  [PASS] out-of-scope -> refused, not grounded, 0 citations
+  [PASS] deterministic refusal (below min_score, LLM not called)
+  [PASS] empty question rejected (422)
+
+== 9. n8n workflow files
+  [PASS] rag-chat-n8n-workflow.json valid JSON
+  [PASS] rag-ingest-n8n-workflow.json valid JSON
+
+== RESULT: 39/39 passed, 0 failed (189 s) ==
+exit=0
+
+### 5. Negative test: pwsh -File scripts/windows/verify.ps1 -RagUrl http://localhost:1 -SkipLlm  (must report FAILs and exit non-zero)
+exit=1
+FAIL lines: 22
+== RESULT: 12/34 passed, 22 failed (6 s) ==
+
+### 6. pwsh -File scripts/windows/connect-n8n.ps1
+n8n is already on rag-chatbot_rag_internal_net (no change)
+[PASS] n8n -> http://rag-app:8095/api/health : {"app":"1.0.0","llm_provider":"ollama","chat_model":"qwen2.5:3b","embed_model":"nomic-embed-text","auth_required":false,...
+exit=0
+
+### 7. pwsh -File scripts/windows/import-n8n-workflows.ps1
+[OK] imported rag-ingest-n8n-workflow.json (id ragkbingest00002)
+[OK] published ragkbingest00002
+[OK] imported rag-chat-n8n-workflow.json (id ragkbchat0000002)
+[OK] published ragkbchat0000002
+Done. A running n8n picks up published workflows within ~30 s (otherwise: docker restart n8n). Test: .\scripts\windows\test-n8n-webhooks.ps1
+exit=0
+
+### 8. pwsh -File scripts/windows/test-n8n-webhooks.ps1
+  [PASS] rag-ingest: new doc -> ingested (HTTP 200, 2365.9 ms)
+  [PASS] rag-ingest: same doc -> skipped (HTTP 200, 114.2 ms)
+  [PASS] rag-chat: grounded answer with citation (HTTP 200, 186558 ms)
+         answer: [1] The PowerShell webhook test codeword for the river drill is HERON-2048.
+  [PASS] rag-chat: out-of-scope -> refused, 0 citations (HTTP 200, 1937.8 ms)
+  [PASS] cleanup: test doc deleted (HTTP 200)
+
+== RESULT: 5/5 passed ==
+exit=0
+
+### 9. PSScriptAnalyzer 1.25.0
+default rules (no settings): 81 findings
+    40  Information, PSAvoidUsingPositionalParameters
+    41  Warning, PSAvoidUsingWriteHost
+project settings (incl. PSUseCompatibleSyntax 5.1 + 7.0): 0 findings
+(settings exclude only PSAvoidUsingWriteHost - console scripts print by design - and PSAvoidUsingPositionalParameters)
+
+real .env sha256 prefix before: db1d867aad0ed408 after: db1d867aad0ed408 (unchanged)
+NOTE: step 4 ran while another project's Ollama benchmark kept the 8-vCPU box at load ~14, so the grounded answer took 177 s (normally 2-4 s). step 8 likewise. Correctness checks are unaffected; see n8n-live-integration.txt and verify-output-v2.txt for uncontended latencies.

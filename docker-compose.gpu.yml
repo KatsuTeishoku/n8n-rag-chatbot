@@ -1,0 +1,14 @@
+# OPTIONAL NVIDIA GPU override for rag-ollama (Windows 11 + Docker Desktop WSL2 backend, or Linux + NVIDIA Container Toolkit).
+# STATUS: UNTESTED - the verification box has no GPU. All published numbers are CPU-only.
+# Requirements (Windows 11): recent NVIDIA Game Ready/Studio driver with WSL support (no separate CUDA install in WSL needed),
+#   Docker Desktop >= 4.x with the WSL2 backend. Check first:  docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
+# Use:   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d     (or .\scripts\windows\start.ps1 -Gpu)
+services:
+  rag-ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
