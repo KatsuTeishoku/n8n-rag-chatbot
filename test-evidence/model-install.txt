@@ -1,0 +1,7 @@
+installed nomic-embed-text into rag-ollama (all blobs SHA-256 verified)
+NAME                       ID              SIZE      MODIFIED           
+nomic-embed-text:latest    0a109f422b47    274 MB    About a minute ago    
+installed qwen2.5:3b into rag-ollama (all blobs SHA-256 verified)
+NAME                       ID              SIZE      MODIFIED           
+nomic-embed-text:latest    0a109f422b47    274 MB    About a minute ago    
+qwen2.5:3b                 357c53fb659c    1.9 GB    3 hours ago           

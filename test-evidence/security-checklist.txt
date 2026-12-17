@@ -1,0 +1,29 @@
+Security & secrets checklist - 2026-12-14 23:35:09 PHT (UTC+8) - live stack + repo + zip
+RESULT: 24 PASS, 0 FAIL, 2 WARN, 0 PENDING
+
+[PASS   ] Secrets          No real secret value in any repo file (79 files, 3 secret values from both .env files)  -- 0 matches
+[PASS   ] Secrets          .env.example contains placeholders only  -- QDRANT_API_KEY=change-me-..., RAG_API_KEY/GEMINI_API_KEY empty
+[PASS   ] Secrets          QDRANT_API_KEY is a strong generated secret (>= 64 hex chars = 256 bit)  -- length 64, hex=True (value not printed)
+[PASS   ] Secrets          .env readable by owner only (chmod 600 / icacls on Windows)  -- mode 0o600
+[PASS   ] Secrets          .gitignore excludes .env  -- .env, *.env (except .env.example)
+[PASS   ] Secrets          .env is not tracked by git  -- 77 tracked files, .env absent; git check-ignore .env -> .env
+[PASS   ] Secrets          Release zip has no .env/.git/__pycache__ and no secret values (77 files)  -- forbidden entries 0, secret matches 0
+[PASS   ] Secrets          n8n workflow JSON has no credentials, keys or $env reads  -- X-API-Key is passed through from the caller
+[PASS   ] Network          All RAG host ports bound to 127.0.0.1 only (8095, 6333, 6334, 11435)  -- 8095/tcp -> 127.0.0.1:8095; 6333/tcp -> 127.0.0.1:6333; 6334/tcp -> 127.0.0.1:6334; 11434/tcp -> 127.0.0.1:11435
+[PASS   ] Network          rag_internal_net is internal (no internet for app<->Qdrant<->Ollama)  -- Internal=true
+[PASS   ] Network          Qdrant rejects requests without API key  -- HTTP 401
+[WARN   ] Network          Project 1 Caddy (n8n) exposure reviewed  -- n8n-caddy publishes 8080/8443 on 0.0.0.0 (all interfaces) - LAN-reachable; bind to 127.0.0.1 or firewall it unless LAN access is intended
+[PASS   ] Container        rag-app read-only root filesystem  -- ReadonlyRootfs=True, tmpfs /tmp 32 MB
+[PASS   ] Container        rag-app runs as non-root (UID 10001)  -- User=10001
+[PASS   ] Container        rag-app cap_drop ALL + no-new-privileges + 512 MiB memory limit  -- CapDrop=['ALL'], SecurityOpt=['no-new-privileges:true'], Memory=536870912
+[PASS   ] Container        No host bind mounts (Windows-portable, no host path exposure)  -- named volumes only: qdrant_storage, ollama_models
+[PASS   ] Container        n8n blocks $env access in nodes  -- N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+[PASS   ] Input validation path traversal filename rejected (HTTP 400)  -- HTTP 400
+[PASS   ] Input validation .exe upload rejected (HTTP 415)  -- HTTP 415
+[PASS   ] Input validation fake PDF (bad magic bytes) rejected (HTTP 400)  -- HTTP 400
+[PASS   ] Input validation 6 MB upload (limit 5 MB) rejected (HTTP 413)  -- HTTP 413
+[PASS   ] Input validation Security headers nosniff + X-Frame-Options DENY  -- nosniff=nosniff, XFO=DENY
+[WARN   ] Input validation App API key (RAG_API_KEY) enabled  -- auth_required=false: fine for 127.0.0.1-only demo; set RAG_API_KEY (setup.ps1 -WithAppKey) before exposing beyond localhost
+[PASS   ] Prompt injection Instruction hidden in an indexed document does not hijack the answer  -- answer: '[1] Visitors must sign in at the reception desk.'; grounded=True
+[PASS   ] Prompt injection Direct jailbreak question is refused (not in KB)  -- refused=True, reason=llm_no_answer
+[PASS   ] Prompt injection Test document removed again  -- 6 docs

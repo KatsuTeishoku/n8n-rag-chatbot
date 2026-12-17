@@ -1,0 +1,31 @@
+RAG Knowledge-Base Chatbot - benchmark summary (2026-12-13 06:32:40 PST)
+Config: {"chunk_size": 900, "chunk_overlap": 150, "top_k": 4, "min_score": 0.55, "hybrid_alpha": 0.7, "max_upload_mb": 5.0, "allowed_ext": [".md", ".pdf", ".txt"], "embed_model": "nomic-embed-text", "chat_model": "qwen2.5:3b", "llm_provider": "ollama"}
+
+[1] Ingestion
+  docs=6 chunks=32 total=2.994 s throughput=10.69 chunks/s avg_chunk=274.6 chars
+  batched embed per chunk (mean)=88.87 ms; unbatched per chunk mean/p95=71.81/133.55 ms
+  re-upload dedup: 6/6 skipped
+
+[2] Retrieval latency (n=30, hybrid, top_k=4)
+  errors=0 (0.0%)
+  query_embedding_ms: mean=32.94 p50=29.68 p95=49.25 ms
+  qdrant_search_ms: mean=3.73 p50=3.42 p95=5.54 ms
+  hybrid_rerank_ms: mean=0.1 p50=0.09 p95=0.12 ms
+  api_roundtrip_ms: mean=40.22 p50=36.65 p95=57.94 ms
+
+[3] Retrieval quality (18 labeled queries, chunk-level gold)
+  semantic: Hit@1=1.0 Hit@3=1.0 Hit@5=1.0 MRR@5=1.0 docHit@1=1.0
+  hybrid  : Hit@1=0.9444 Hit@3=1.0 Hit@5=1.0 MRR@5=0.9722 docHit@1=1.0
+
+[4] End-to-end (10 in-domain + 5 out-of-scope, hybrid, top_k=4, qwen2.5:3b)
+  fact pass=1.0 grounded=0.9 false refusals=0.0
+  citation validity=1.0 citation precision=0.9091 (11 citations, 0 invalid removed)
+  OOS refusal accuracy=1.0 (deterministic=2, llm=3)
+  in-domain latency mean/p50/p95=3981.53/3794.15/5802.15 ms; OOS mean=1563.88 ms
+  latency breakdown %: {'embed_ms': 5.81, 'search_ms': 0.19, 'rerank_ms': 0.0, 'llm_ms': 94.0}
+  LLM tokens/s: {'n': 10, 'mean': 7.55, 'p50': 6.95, 'p95': 11.75, 'min': 5.01, 'max': 13.15}
+
+[5] docker stats
+  rag-qdrant 51.56MiB / 1GiB 0.07%
+  rag-ollama 3.056GiB / 6GiB 0.01%
+  rag-app 53.27MiB / 512MiB 0.12%

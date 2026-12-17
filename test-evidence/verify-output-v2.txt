@@ -1,0 +1,70 @@
+== RAG Knowledge-Base Chatbot - live verification 2026-12-14 23:23:59 PST ==
+-- 1. Containers & isolation
+  [PASS] rag-qdrant running & healthy
+  [PASS] rag-ollama running & healthy
+  [PASS] rag-app running & healthy
+   versions: qdrant=1.20.3  ollama=0.40.22  app=1.0.0
+   NAME         CPU %     MEM USAGE / LIMIT   MEM %
+   rag-qdrant   0.09%     54.27MiB / 1GiB     5.30%
+   rag-ollama   20.45%    3.176GiB / 6GiB     52.94%
+   rag-app      12.31%    52.62MiB / 512MiB   10.28%
+  [PASS] rag_internal_net is internal (no internet)
+  [PASS] rag-app read-only rootfs + non-root user (10001)
+-- 2. Health & UI
+  [PASS] /api/health status=ok, both models ready
+  [PASS] Web UI / returns 200 with app title
+  [PASS] Web UI <script> block is closed (UI JavaScript can run)
+  [PASS] security headers (nosniff, X-Frame-Options DENY)
+  [PASS] /api/documents 200
+  [PASS] /api/stats 200
+-- 3. Qdrant collection
+  [PASS] collection green, 768-dim, Cosine
+  [PASS] payload indexes doc_id/source/category/sha256 (keyword)
+  [PASS] Qdrant rejects requests without API key (401)
+  [PASS] point payload has source/section/chunk_index/sha256/ingested_at/category
+-- 4. Ingestion (.md + .pdf) and SHA-256 dedup
+  [PASS] 6 sample docs indexed (6 docs, 32 chunks)
+  [PASS] Qdrant vector count (32) == sum of document chunks (32)
+  [PASS] PDF ingested via pypdf (quarterly-ops-brief.pdf, pages>=1, chunks>0)
+  [PASS] 5 Markdown docs ingested
+  [PASS] re-uploading all 6 sample files -> 6x skipped (unchanged)
+  [PASS] zero duplicate vectors after re-upload (32 -> 32)
+  [PASS] /api/ingest-text new doc -> ingested
+  [PASS] same text again -> skipped (SHA-256 unchanged)
+  [PASS] changed content, same filename -> updated (old chunks replaced)
+  [PASS] updated doc retrievable, old version gone (TULIP-4410)
+  [PASS] DELETE /api/documents/{id} removes temp doc
+  [PASS] vector count back to baseline (32)
+-- 5. Upload security
+  [PASS] path traversal filename ../../etc/passwd.md rejected (400)
+  [PASS] backslash traversal filename rejected (400)
+  [PASS] .exe extension rejected (415)
+  [PASS] .sh extension rejected (415)
+  [PASS] 6 MB payload rejected (413, limit 5 MB)
+  [PASS] fake PDF (bad magic bytes) rejected (400)
+  [PASS] /api/ingest-text traversal filename rejected (400)
+  [PASS] no rejected file leaked into the index
+-- 6. Retrieval (semantic + hybrid)
+  [PASS] semantic: top-1 = company-hr-leave-policy.md, 4 results, cosine in (0,1]
+  [PASS] semantic: result fields index/filename/section/score/snippet
+  [PASS] hybrid: top-1 = company-hr-leave-policy.md, 4 results, cosine in (0,1]
+  [PASS] hybrid: result fields index/filename/section/score/snippet
+  [PASS] PDF fact retrieved from quarterly-ops-brief.pdf (top-1)
+  [PASS] hybrid results carry bm25 + hybrid_score
+-- 7. Grounded chat with citations (live LLM)
+   answer: [1] Regular full-time employees earn 18 days of paid time off (PTO) per calendar year.
+  [PASS] grounded=true, refused=false
+  [PASS] answer contains the fact (18 days) and a [n] citation
+  [PASS] every citation index maps to a retrieved chunk, 0 invalid
+  [PASS] citation -> company-hr-leave-policy.md with score + snippet
+  [PASS] PDF-grounded answer cites quarterly-ops-brief.pdf (48.6)
+-- 8. Out-of-scope refusal guardrail
+   answer: I couldn't find enough information in the knowledge base to answer that. (best match similarity 0.49 is below the 0.55 threshold)
+  [PASS] out-of-scope -> refused=true, grounded=false, 0 citations
+  [PASS] deterministic refusal (below min_score, LLM not called)
+  [PASS] empty question rejected (422)
+  [PASS] invalid retrieval mode rejected (422)
+-- 9. n8n workflows
+  [PASS] workflows/rag-chat-n8n-workflow.json valid JSON
+  [PASS] workflows/rag-ingest-n8n-workflow.json valid JSON
+== RESULT: 52/52 passed, 0 failed (156 s) ==

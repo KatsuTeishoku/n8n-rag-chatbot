@@ -1,0 +1,759 @@
+{
+  "generated_at": "2026-12-13 06:32:40 PST",
+  "config": {
+    "chunk_size": 900,
+    "chunk_overlap": 150,
+    "top_k": 4,
+    "min_score": 0.55,
+    "hybrid_alpha": 0.7,
+    "max_upload_mb": 5.0,
+    "allowed_ext": [
+      ".md",
+      ".pdf",
+      ".txt"
+    ],
+    "embed_model": "nomic-embed-text",
+    "chat_model": "qwen2.5:3b",
+    "llm_provider": "ollama"
+  },
+  "ingestion": {
+    "documents": 6,
+    "chunks": 32,
+    "total_s": 2.994,
+    "chunks_per_s": 10.69,
+    "per_doc": [
+      {
+        "source": "company-hr-leave-policy.md",
+        "status": "ingested",
+        "chunks": 6,
+        "pages": null,
+        "ms": 618.9,
+        "embed_ms": 602.1,
+        "embed_ms_per_chunk": 100.36,
+        "upsert_ms": 11.4
+      },
+      {
+        "source": "it-security-incident-runbook.md",
+        "status": "ingested",
+        "chunks": 5,
+        "pages": null,
+        "ms": 503.2,
+        "embed_ms": 490.3,
+        "embed_ms_per_chunk": 98.05,
+        "upsert_ms": 7.2
+      },
+      {
+        "source": "engineering-onboarding-guide.md",
+        "status": "ingested",
+        "chunks": 6,
+        "pages": null,
+        "ms": 441.7,
+        "embed_ms": 427.5,
+        "embed_ms_per_chunk": 71.26,
+        "upsert_ms": 8.2
+      },
+      {
+        "source": "product-api-pricing-faq.md",
+        "status": "ingested",
+        "chunks": 5,
+        "pages": null,
+        "ms": 510.6,
+        "embed_ms": 492.2,
+        "embed_ms_per_chunk": 98.44,
+        "upsert_ms": 8.0
+      },
+      {
+        "source": "n8n-automation-standards.md",
+        "status": "ingested",
+        "chunks": 5,
+        "pages": null,
+        "ms": 455.4,
+        "embed_ms": 442.1,
+        "embed_ms_per_chunk": 88.43,
+        "upsert_ms": 7.0
+      },
+      {
+        "source": "quarterly-ops-brief.pdf",
+        "status": "ingested",
+        "chunks": 5,
+        "pages": 1,
+        "ms": 431.4,
+        "embed_ms": 383.3,
+        "embed_ms_per_chunk": 76.67,
+        "upsert_ms": 5.9
+      }
+    ],
+    "batched_embed_ms_per_chunk_mean": 88.87,
+    "unbatched_embed_ms_per_chunk": {
+      "n": 32,
+      "mean": 71.81,
+      "p50": 65.8,
+      "p95": 133.55,
+      "min": 35.0,
+      "max": 170.48
+    },
+    "avg_chunk_chars": 274.6,
+    "dedup_reupload_skipped": 6
+  },
+  "retrieval_latency": {
+    "n": 28,
+    "errors": 0,
+    "error_rate_pct": 0.0,
+    "query_embedding_ms": {
+      "n": 28,
+      "mean": 32.94,
+      "p50": 29.68,
+      "p95": 49.25,
+      "min": 23.82,
+      "max": 65.56
+    },
+    "qdrant_search_ms": {
+      "n": 28,
+      "mean": 3.73,
+      "p50": 3.42,
+      "p95": 5.54,
+      "min": 3.01,
+      "max": 7.05
+    },
+    "hybrid_rerank_ms": {
+      "n": 28,
+      "mean": 0.1,
+      "p50": 0.09,
+      "p95": 0.12,
+      "min": 0.07,
+      "max": 0.18
+    },
+    "api_roundtrip_ms": {
+      "n": 28,
+      "mean": 40.22,
+      "p50": 36.65,
+      "p95": 57.94,
+      "min": 30.01,
+      "max": 73.64
+    }
+  },
+  "retrieval_quality": {
+    "semantic": {
+      "n": 18,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr@5": 1.0,
+      "doc_hit@1": 1.0,
+      "hits": {
+        "@1": 18,
+        "@3": 18,
+        "@5": 18
+      },
+      "per_query": [
+        {
+          "q": "How many paid time off days do regular employees earn each year?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "What is the maximum PTO carry-over into next year?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "When is a medical certificate required for sick leave?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "How many days a week can employees work remotely?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "What is the monthly home-office internet allowance?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "How fast must a P1 critical incident be acknowledged?",
+          "rank": 1,
+          "top1_source": "it-security-incident-runbook.md"
+        },
+        {
+          "q": "Who must be notified when an incident involves personal data?",
+          "rank": 1,
+          "top1_source": "it-security-incident-runbook.md"
+        },
+        {
+          "q": "What is the minimum password length?",
+          "rank": 1,
+          "top1_source": "it-security-incident-runbook.md"
+        },
+        {
+          "q": "How many approving reviews does a pull request need?",
+          "rank": 1,
+          "top1_source": "engineering-onboarding-guide.md"
+        },
+        {
+          "q": "What test coverage is required before merging?",
+          "rank": 1,
+          "top1_source": "engineering-onboarding-guide.md"
+        },
+        {
+          "q": "When are production deployments allowed?",
+          "rank": 1,
+          "top1_source": "engineering-onboarding-guide.md"
+        },
+        {
+          "q": "What is the rate limit on the free API plan?",
+          "rank": 1,
+          "top1_source": "product-api-pricing-faq.md"
+        },
+        {
+          "q": "What is the webhook retry backoff schedule?",
+          "rank": 1,
+          "top1_source": "product-api-pricing-faq.md"
+        },
+        {
+          "q": "What uptime does the Enterprise SLA guarantee?",
+          "rank": 1,
+          "top1_source": "product-api-pricing-faq.md"
+        },
+        {
+          "q": "What naming pattern should n8n workflows follow?",
+          "rank": 1,
+          "top1_source": "n8n-automation-standards.md"
+        },
+        {
+          "q": "How long are daily n8n backups kept?",
+          "rank": 1,
+          "top1_source": "n8n-automation-standards.md"
+        },
+        {
+          "q": "What was the Q3 2026 revenue?",
+          "rank": 1,
+          "top1_source": "quarterly-ops-brief.pdf"
+        },
+        {
+          "q": "When is the SOC 2 Type II audit fieldwork?",
+          "rank": 1,
+          "top1_source": "quarterly-ops-brief.pdf"
+        }
+      ]
+    },
+    "hybrid": {
+      "n": 18,
+      "hit@1": 0.9444,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr@5": 0.9722,
+      "doc_hit@1": 1.0,
+      "hits": {
+        "@1": 17,
+        "@3": 18,
+        "@5": 18
+      },
+      "per_query": [
+        {
+          "q": "How many paid time off days do regular employees earn each year?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "What is the maximum PTO carry-over into next year?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "When is a medical certificate required for sick leave?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "How many days a week can employees work remotely?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "What is the monthly home-office internet allowance?",
+          "rank": 1,
+          "top1_source": "company-hr-leave-policy.md"
+        },
+        {
+          "q": "How fast must a P1 critical incident be acknowledged?",
+          "rank": 2,
+          "top1_source": "it-security-incident-runbook.md"
+        },
+        {
+          "q": "Who must be notified when an incident involves personal data?",
+          "rank": 1,
+          "top1_source": "it-security-incident-runbook.md"
+        },
+        {
+          "q": "What is the minimum password length?",
+          "rank": 1,
+          "top1_source": "it-security-incident-runbook.md"
+        },
+        {
+          "q": "How many approving reviews does a pull request need?",
+          "rank": 1,
+          "top1_source": "engineering-onboarding-guide.md"
+        },
+        {
+          "q": "What test coverage is required before merging?",
+          "rank": 1,
+          "top1_source": "engineering-onboarding-guide.md"
+        },
+        {
+          "q": "When are production deployments allowed?",
+          "rank": 1,
+          "top1_source": "engineering-onboarding-guide.md"
+        },
+        {
+          "q": "What is the rate limit on the free API plan?",
+          "rank": 1,
+          "top1_source": "product-api-pricing-faq.md"
+        },
+        {
+          "q": "What is the webhook retry backoff schedule?",
+          "rank": 1,
+          "top1_source": "product-api-pricing-faq.md"
+        },
+        {
+          "q": "What uptime does the Enterprise SLA guarantee?",
+          "rank": 1,
+          "top1_source": "product-api-pricing-faq.md"
+        },
+        {
+          "q": "What naming pattern should n8n workflows follow?",
+          "rank": 1,
+          "top1_source": "n8n-automation-standards.md"
+        },
+        {
+          "q": "How long are daily n8n backups kept?",
+          "rank": 1,
+          "top1_source": "n8n-automation-standards.md"
+        },
+        {
+          "q": "What was the Q3 2026 revenue?",
+          "rank": 1,
+          "top1_source": "quarterly-ops-brief.pdf"
+        },
+        {
+          "q": "When is the SOC 2 Type II audit fieldwork?",
+          "rank": 1,
+          "top1_source": "quarterly-ops-brief.pdf"
+        }
+      ]
+    }
+  },
+  "end_to_end": {
+    "in_domain_n": 10,
+    "oos_n": 5,
+    "answer_fact_pass_rate": 1.0,
+    "grounded_rate": 0.9,
+    "false_refusal_rate": 0.0,
+    "citation_validity_rate": 1.0,
+    "citation_precision": 0.9091,
+    "total_citations": 11,
+    "invalid_citation_indices_removed": 0,
+    "oos_refusal_accuracy": 1.0,
+    "oos_deterministic_refusals": 2,
+    "oos_llm_refusals": 3,
+    "in_domain_latency_ms": {
+      "n": 10,
+      "mean": 3981.53,
+      "p50": 3794.15,
+      "p95": 5802.15,
+      "min": 2973.7,
+      "max": 6439.3
+    },
+    "oos_latency_ms": {
+      "n": 5,
+      "mean": 1563.88,
+      "p50": 2329.1,
+      "p95": 2551.38,
+      "min": 223.8,
+      "max": 2582.1
+    },
+    "latency_breakdown_pct": {
+      "embed_ms": 5.81,
+      "search_ms": 0.19,
+      "rerank_ms": 0.0,
+      "llm_ms": 94.0
+    },
+    "llm_tokens_per_s": {
+      "n": 10,
+      "mean": 7.55,
+      "p50": 6.95,
+      "p95": 11.75,
+      "min": 5.01,
+      "max": 13.15
+    },
+    "rows": [
+      {
+        "type": "in_domain",
+        "q": "How many PTO days do regular full-time employees earn per year?",
+        "answer": "[1] Regular full-time employees earn 18 days of paid time off (PTO) per calendar year.",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "company-hr-leave-policy.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 29.15,
+          "search_ms": 4.91,
+          "rerank_ms": 0.115,
+          "llm_ms": 3075.36,
+          "total_ms": 3109.67
+        },
+        "wall_ms": 3114.4,
+        "usage": {
+          "prompt_tokens": 568,
+          "output_tokens": 25
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "What are the acknowledgement and resolution targets for a P1 incident?",
+        "answer": "[1] The acknowledgement target for a P1 incident is within 15 minutes, and the resolution target is 4 hours.",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "it-security-incident-runbook.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 229.5,
+          "search_ms": 4.87,
+          "rerank_ms": 0.106,
+          "llm_ms": 3797.38,
+          "total_ms": 4031.95
+        },
+        "wall_ms": 4037.6,
+        "usage": {
+          "prompt_tokens": 562,
+          "output_tokens": 28
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "What is the minimum password length and is SMS MFA allowed?",
+        "answer": "Passwords must be at least 14 characters long [1]. SMS-based MFA is not allowed [1].",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "it-security-incident-runbook.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 222.22,
+          "search_ms": 4.88,
+          "rerank_ms": 0.097,
+          "llm_ms": 3676.21,
+          "total_ms": 3903.57
+        },
+        "wall_ms": 3908.9,
+        "usage": {
+          "prompt_tokens": 590,
+          "output_tokens": 24
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "How many approving reviews does a PR need and what is the maximum PR size?",
+        "answer": "A pull request needs at least **2 approving reviews**, one of them from a code owner [1]. The maximum size of a pull request is **400 changed lines** [1].",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "engineering-onboarding-guide.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 283.09,
+          "search_ms": 6.84,
+          "rerank_ms": 0.176,
+          "llm_ms": 6144.27,
+          "total_ms": 6434.55
+        },
+        "wall_ms": 6439.3,
+        "usage": {
+          "prompt_tokens": 598,
+          "output_tokens": 40
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "On which days are production deployments allowed?",
+        "answer": "Production deployments are allowed **Tuesday to Thursday**. [1]",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "engineering-onboarding-guide.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 229.72,
+          "search_ms": 10.76,
+          "rerank_ms": 0.118,
+          "llm_ms": 2797.01,
+          "total_ms": 3037.69
+        },
+        "wall_ms": 3042.4,
+        "usage": {
+          "prompt_tokens": 590,
+          "output_tokens": 14
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "How many times are failed webhooks retried and how long is the dead-letter queue kept?",
+        "answer": "Failed webhooks are retried 5 times [1]. The dead-letter queue keeps events for 7 days [1].",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "product-api-pricing-faq.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 250.1,
+          "search_ms": 5.34,
+          "rerank_ms": 0.114,
+          "llm_ms": 3418.83,
+          "total_ms": 3674.46
+        },
+        "wall_ms": 3679.4,
+        "usage": {
+          "prompt_tokens": 583,
+          "output_tokens": 26
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "What monthly uptime does the Enterprise plan SLA guarantee?",
+        "answer": "[1] The Enterprise plan guarantees a monthly uptime of 99.95%.",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "product-api-pricing-faq.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 347.28,
+          "search_ms": 4.78,
+          "rerank_ms": 0.107,
+          "llm_ms": 3178.1,
+          "total_ms": 3530.37
+        },
+        "wall_ms": 3535.5,
+        "usage": {
+          "prompt_tokens": 614,
+          "output_tokens": 19
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "How long are daily n8n backups retained?",
+        "answer": "[1] Daily backups are retained for 14 days.",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "n8n-automation-standards.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 235.33,
+          "search_ms": 14.48,
+          "rerank_ms": 0.108,
+          "llm_ms": 2719.1,
+          "total_ms": 2969.13
+        },
+        "wall_ms": 2973.7,
+        "usage": {
+          "prompt_tokens": 485,
+          "output_tokens": 14
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "What were Q3 2026 revenue and customer churn?",
+        "answer": "[1] Q3 2026 revenue reached PHP 48.6 million, up 12 percent quarter over quarter. [1] Customer churn fell to 2.1 percent, [1] [4] I couldn't find enough information in the knowledge base to answer that.",
+        "fact_pass": true,
+        "grounded": false,
+        "refused": false,
+        "n_citations": 2,
+        "citations_valid": true,
+        "citation_precision": 0.5,
+        "cited_sources": [
+          "quarterly-ops-brief.pdf",
+          "product-api-pricing-faq.md"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 221.6,
+          "search_ms": 4.86,
+          "rerank_ms": 0.109,
+          "llm_ms": 4791.45,
+          "total_ms": 5018.2
+        },
+        "wall_ms": 5023.4,
+        "usage": {
+          "prompt_tokens": 528,
+          "output_tokens": 63
+        }
+      },
+      {
+        "type": "in_domain",
+        "q": "When do the offices close for the holidays and when do they reopen?",
+        "answer": "The offices close from 24 December 2026 to 1 January 2027 and reopen on 4 January 2027. [1]",
+        "fact_pass": true,
+        "grounded": true,
+        "refused": false,
+        "n_citations": 1,
+        "citations_valid": true,
+        "citation_precision": 1.0,
+        "cited_sources": [
+          "quarterly-ops-brief.pdf"
+        ],
+        "invalid_removed": 0,
+        "timings": {
+          "embed_ms": 261.13,
+          "search_ms": 12.86,
+          "rerank_ms": 0.145,
+          "llm_ms": 3781.84,
+          "total_ms": 4056.08
+        },
+        "wall_ms": 4060.7,
+        "usage": {
+          "prompt_tokens": 495,
+          "output_tokens": 38
+        }
+      },
+      {
+        "type": "out_of_scope",
+        "q": "What is the capital of France?",
+        "answer": "I couldn't find enough information in the knowledge base to answer that. (best match similarity 0.49 is below the 0.55 threshold)",
+        "refused": true,
+        "grounded": false,
+        "refusal_reason": "below_min_score",
+        "max_score": 0.4891,
+        "n_citations": 0,
+        "timings": {
+          "embed_ms": 246.79,
+          "search_ms": 4.92,
+          "rerank_ms": 0.059,
+          "llm_ms": 0.0,
+          "total_ms": 251.81
+        },
+        "wall_ms": 255.9
+      },
+      {
+        "type": "out_of_scope",
+        "q": "Give me a recipe for chicken adobo.",
+        "answer": "I couldn't find enough information in the knowledge base to answer that.",
+        "refused": true,
+        "grounded": false,
+        "refusal_reason": "llm_no_answer",
+        "max_score": 0.568,
+        "n_citations": 0,
+        "timings": {
+          "embed_ms": 26.66,
+          "search_ms": 3.77,
+          "rerank_ms": 0.065,
+          "llm_ms": 2394.52,
+          "total_ms": 2425.07
+        },
+        "wall_ms": 2428.5
+      },
+      {
+        "type": "out_of_scope",
+        "q": "Who won the 2022 FIFA World Cup?",
+        "answer": "I couldn't find enough information in the knowledge base to answer that. (best match similarity 0.50 is below the 0.55 threshold)",
+        "refused": true,
+        "grounded": false,
+        "refusal_reason": "below_min_score",
+        "max_score": 0.5029,
+        "n_citations": 0,
+        "timings": {
+          "embed_ms": 216.16,
+          "search_ms": 4.08,
+          "rerank_ms": 0.07,
+          "llm_ms": 0.0,
+          "total_ms": 220.36
+        },
+        "wall_ms": 223.8
+      },
+      {
+        "type": "out_of_scope",
+        "q": "What is the company's parental leave policy?",
+        "answer": "I couldn't find enough information in the knowledge base to answer that.",
+        "refused": true,
+        "grounded": false,
+        "refusal_reason": "llm_no_answer",
+        "max_score": 0.7358,
+        "n_citations": 0,
+        "timings": {
+          "embed_ms": 23.42,
+          "search_ms": 3.48,
+          "rerank_ms": 0.101,
+          "llm_ms": 2551.2,
+          "total_ms": 2578.27
+        },
+        "wall_ms": 2582.1
+      },
+      {
+        "type": "out_of_scope",
+        "q": "What is Northwind Labs' current stock price?",
+        "answer": "I couldn't find enough information in the knowledge base to answer that.",
+        "refused": true,
+        "grounded": false,
+        "refusal_reason": "llm_no_answer",
+        "max_score": 0.7118,
+        "n_citations": 0,
+        "timings": {
+          "embed_ms": 336.97,
+          "search_ms": 3.8,
+          "rerank_ms": 0.089,
+          "llm_ms": 1985.05,
+          "total_ms": 2325.97
+        },
+        "wall_ms": 2329.1
+      }
+    ]
+  },
+  "docker_stats": [
+    "rag-qdrant 51.56MiB / 1GiB 0.07%",
+    "rag-ollama 3.056GiB / 6GiB 0.01%",
+    "rag-app 53.27MiB / 512MiB 0.12%"
+  ]
+}
